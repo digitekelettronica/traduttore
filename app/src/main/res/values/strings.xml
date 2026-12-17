@@ -1,0 +1,14 @@
+<resources>
+    <string name="lang_a">Lingua A</string>
+    <string name="lang_b">Lingua B</string>
+    <string name="start">Avvia traduzione</string>
+    <string name="stop">Ferma</string>
+    <string name="settings">Impostazioni Azure</string>
+    <string name="voice">Leggi la traduzione ad alta voce</string>
+    <string name="clear">Pulisci</string>
+    <string name="detected_none">Lingua rilevata: —</string>
+    <string name="save">Salva</string>
+    <string name="cancel">Annulla</string>
+    <string name="key_hint">Chiave Azure Speech</string>
+    <string name="region_hint">Regione (es. westeurope)</string>
+</resources>

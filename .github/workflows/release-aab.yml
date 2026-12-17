@@ -1,0 +1,42 @@
+name: Release AAB (Google Play)
+
+# Si avvia a mano: Actions -> "Release AAB (Google Play)" -> Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode (deve aumentare a ogni caricamento su Play)"
+        required: true
+        default: "1"
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Ricrea il keystore dai Secrets
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build AAB firmato (versione completa)
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.event.inputs.version_code }}
+          INTEGRITY_CHECK_ENABLED: "true"
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleFullRelease --stacktrace
+
+      - name: Carica AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Traduttore-release-aab
+          path: app/build/outputs/bundle/fullRelease/app-full-release.aab

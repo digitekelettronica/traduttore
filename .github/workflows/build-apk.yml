@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Permessi gradlew
+        run: chmod +x gradlew
+
+      - name: Build APK (completa + prova 30 s)
+        run: ./gradlew assembleFullDebug assembleTrialDebug --stacktrace
+
+      - name: Carica APK versione completa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Traduttore-COMPLETA-apk
+          path: app/build/outputs/apk/full/debug/app-full-debug.apk
+
+      - name: Carica APK versione di prova (30 s)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Traduttore-PROVA-30s-apk
+          path: app/build/outputs/apk/trial/debug/app-trial-debug.apk
